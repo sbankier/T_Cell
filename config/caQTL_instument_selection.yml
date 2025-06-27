@@ -1,8 +1,0 @@
-paths:
-  fin_pre: '/gpfs/commons/groups/lappalainen_lab/mmatos/cd4_aging_project/cd4_qtl_data/colocalization/caqtl_eqtl_coloc_finemapped/eqtl_caqtl_finemap_coloc_summary_chr'
-  geno_pre: '/gpfs/commons/home/mmatos/cd4_caQTL_analysis/variant_to_peak_QTL/run_012625_qc_aware_qsmooth_CPM_MAF5_FDR5_1MB/results/004_genotypes/plink/CD4_all_chr_ashkenazi.362.AF1.QC.BA.king2.hwe.annot'
-  cq_pre: '/gpfs/commons/home/mmatos/cd4_caQTL_analysis/variant_to_peak_QTL/run_012625_qc_aware_qsmooth_CPM_MAF5_FDR5_1MB/results/006_caQTLs/filtered_qsmooth_norm_cpm_1mb/cd4_qsmooth_cpm_chromatin_narrowpeaks.cis_qtl_pairs.chr'
-  ins_out_pre: '~/lappalainen_lab/sbankier/results/caqtl_CD4T_combined_sig_shared_inpeak_instruments_chr'
-  ins_geno_out_pre: '~/lappalainen_lab/sbankier/results/caqtl_CD4T_combined_sig_shared_inpeak_instrument_genotypes_chr'
-coloc_status: 'coloc'
-category: 'C1'
