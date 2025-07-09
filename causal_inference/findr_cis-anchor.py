@@ -8,15 +8,15 @@ import yaml
 import argparse
 
 
-def load_data(chr_n, cq_fn, peak_fn, exp_fn, geno_fn):
+def load_data(chr_n, cq_pre, peak_fn, exp_fn, geno_pre):
 
 	"""import and process input files"""
 
 	#import instruments, chromatin, gene expression and instrument genotypes
 	peak=pd.read_csv(peak_fn, delimiter='\t')
 	exp=pd.read_csv(exp_fn, delimiter='\t')
-	cq=pd.read_csv(cq_fn+chr_n+'.tsv', delimiter='\t')
-	geno=pd.read_csv(geno_fn+chr_n+'.tsv', delimiter='\t')
+	cq=pd.read_csv(cq_pre+chr_n+'.tsv', delimiter='\t')
+	geno=pd.read_csv(geno_pre+chr_n+'.tsv', delimiter='\t')
 
 	#process chromatin data
 	ncols=list(peak.columns[0:4])+list([s[1:] for s in peak.columns[4:]])
@@ -47,7 +47,10 @@ def apply_findr(cq_peak, cq, geno, peak, exp, l):
 	ans=l.pijs_gassist(geno_com,peak_com,exp_com,na=None,nodiag=False)
 
 	#set dataframe
-	findr_df=pd.DataFrame({'peak_name': cq_peak, 'gene_name': exp_i['gene_name']})
+	findr_df=pd.DataFrame({
+		'instrument': ins['caQTL_variant'].values[0],
+		'peak_name': cq_peak, 
+		'gene_name': exp_i['gene_name']})
 
 	#obtain dataframe with all tests
 	for p in ['p2', 'p3', 'p4', 'p5']:
@@ -72,12 +75,7 @@ def main():
 			config=yaml.safe_load(config_f)
 
 	#import paths from config
-	cq_fn=config['paths']['cq']
-	peak_fn=config['paths']['peak']
-	exp_fn=config['paths']['exp']
-	geno_fn=config['paths']['geno']
-	findr_fn=config['paths']['findr']
-	out_fn=config['paths']['out']
+	cpaths=config['paths']
 
 	#parse command line argument for chromosome number
 	parser=argparse.ArgumentParser()
@@ -88,10 +86,10 @@ def main():
 
 	#load processed dataset
 	print('Loading datasets...')
-	cq, peak, exp, geno = load_data(chr_n, cq_fn, peak_fn, exp_fn, geno_fn)
+	cq, peak, exp, geno = load_data(chr_n, cpaths['cq'], cpaths['peak'], cpaths['exp'], cpaths['geno'])
 
 	#initialise findr with path to libfindr.so
-	l=findr.lib(path=findr_fn,loglv=6,rs=0,nth=0)
+	l=findr.lib(path=cpaths['findr'],loglv=6,rs=0,nth=0)
 
 	#run findr for all instrument caQTLs
 	print('\nRunning Findr...\n')
@@ -105,7 +103,7 @@ def main():
 	findr_out=pd.concat(res_l)
 
 	#export results
-	findr_out.to_csv(out_fn+chr_n+'.tsv', sep='\t', index=None)
+	findr_out.to_csv(cpaths['out']+chr_n+'.tsv', sep='\t', index=None)
 	print('\nComplete.\n')
 
 

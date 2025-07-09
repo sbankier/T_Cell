@@ -38,16 +38,13 @@ def get_instruments(chr_n, c_stat, cat, fin, cq_filt, geno):
 	fin_cq=pd.merge(fin_sel, cq_filt, left_on=['peak', 'caQTL_variant'], right_on=['phenotype_id', 'variant_id'], how='inner').drop(['phenotype_id', 'variant_id'], axis=1)
 	fin_cq_filt=fin_cq.sort_values('pval_nominal').drop_duplicates('peak')
 
-	#filter on chromosome and assemble as matrix
-	geno_chr=geno.where(geno.chrom == chr_n, drop=True)
-	geno_chr_mat=geno_chr.transpose('variant', 'sample')
-	df_geno=pd.DataFrame(geno_chr_mat.values, index=geno_chr_mat.snp.values, columns=geno_chr_mat.iid.values).reset_index()
+	#filter for variant and assemble as matrix
+	geno_sel=geno[:,geno['snp'].isin(fin_cq_filt['caQTL_variant'])]
+	geno_mat=geno_sel.transpose('variant', 'sample').values
+	df_geno=pd.DataFrame(geno_mat, index=geno_sel.snp.values, columns=geno_sel.iid.values).reset_index()
 	df_geno.rename(columns={'index': 'variant_id'}, inplace=True)
 
-	#filter for instrument
-	geno_filt=df_geno.loc[df_geno['variant_id'].isin(fin_cq_filt['caQTL_variant'])]
-
-	return fin_cq_filt, geno_filt
+	return fin_cq_filt, df_geno
 
 
 def main():
@@ -55,20 +52,13 @@ def main():
 	"""main executable"""
 
 	#read config
-	config_fn='/gpfs/commons/home/sbankier/lappalainen_lab/sbankier/scripts/config/caQTL_instument_selection.yml'
+	config_fn='/gpfs/commons/home/sbankier/lappalainen_lab/sbankier/scripts/config/caQTL_instrument_selection.yml'
 	with open(config_fn, 'r') as config_f:
 	        config=yaml.safe_load(config_f)
 
-	#import variables from config
-	cat=config['category']
-	c_stat=config['coloc_status']
-
-	#import paths from config
-	fin_pre=config['paths']['fin_pre']
-	cq_pre=config['paths']['cq_pre']
-	geno_pre=config['paths']['geno_pre']
-	ins_out_pre=config['paths']['ins_out_pre']
-	ins_geno_out_pre=config['paths']['ins_geno_out_pre']
+	#import paths and variables from config
+	cpaths=config['paths']
+	cparms=config['parms']
 
 	#parse command line argument for chromosome number
 	parser=argparse.ArgumentParser()
@@ -79,15 +69,15 @@ def main():
 
 	#load input files
 	print('Loading datasets...')
-	fin, cq_filt, geno = load_data(chr_n, fin_pre, cq_pre, geno_pre)
+	fin, cq_filt, geno = load_data(chr_n, cpaths['fin'], cpaths['cq'], cpaths['geno'])
 
 	#select instuments
 	print('\nSelecting instruments...')
-	fin_cq_filt, geno_filt = get_instruments(chr_n, c_stat, cat, fin, cq_filt, geno)
+	fin_cq_filt, geno_filt = get_instruments(chr_n, cparms['coloc_status'], cparms['category'], fin, cq_filt, geno)
 
 	#export results
-	fin_cq_filt.to_csv(ins_out_pre+chr_n+'.tsv', sep='\t', index=None)
-	geno_filt.to_csv(ins_geno_out_pre+chr_n+'.tsv', sep='\t', index=None)
+	fin_cq_filt.to_csv(cpaths['ins_out']+chr_n+'.tsv', sep='\t', index=None)
+	geno_filt.to_csv(cpaths['ins_geno_out']+chr_n+'.tsv', sep='\t', index=None)
 	print('\nComplete.\n')
 
 
