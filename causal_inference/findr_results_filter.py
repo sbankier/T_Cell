@@ -44,7 +44,7 @@ def process_res(res_pre, fin_pre, exp_fn, dist):
 		res_coloc['coloc_status']=res_coloc['coloc_status'].fillna('False')
 
 		#add gene TSS and get instrument position
-		res_reg=pd.merge(res_coloc_cs, tss, on='gene_name', how='left')
+		res_reg=pd.merge(res_coloc, tss, on='gene_name', how='left')
 		res_reg['variant_position']=res_reg['instrument'].str.extract(r':(\d+)\[')[0].astype(int)
 
 		#identify cis and trans genes based on proximity to instrument
