@@ -71,17 +71,16 @@ def fdr_filt(res, thd, test, out_pre):
 	"""filter Findr results to selected FDR threshold"""
 
 	#loop through steps to get mean FDR
-	steps=np.arange(0.5, 1, 0.01)
+	steps=np.arange(0.5, 1, 0.001)
 	fdr_l=[]
 	for s in steps:
 	    fdr=1-res.loc[res[test] >= s][test].mean()
 	    fdr_l.append(fdr)
 	fdr_filt=pd.DataFrame({test: steps, 'FDR': fdr_l})
-	
+
 	#identify closest PP to desired threshold
 	sel=fdr_filt.iloc[(fdr_filt['FDR']-thd).abs().argsort()[:1]].values[0][0]
-	selr=np.round(sel, 2)
-	net_fdr=res.loc[res[test] >= selr].sort_values(test, ascending=False)
+	net_fdr=res.loc[res[test] >= sel].sort_values(test, ascending=False)
 
 	#get output path
 	if test == 'p2p5':
@@ -106,7 +105,7 @@ def main():
 	cpaths=config['paths']
 	cparms=config['parms']
 
-	#proces findr results
+	#process findr results
 	print('\nLoading results...')
 	res=process_res(cpaths['res_pre'], cpaths['fin_pre'], cpaths['exp_fn'], cparms['dist_parms']['dist'])
 

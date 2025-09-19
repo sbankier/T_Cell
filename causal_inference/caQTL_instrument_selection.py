@@ -11,7 +11,7 @@ def load_data(chr_n, fin_pre, cq_pre, geno_pre):
 	"""import and process input files"""
 
 	#import finemapping information
-	fin_cols=['finemapped_cs_coloc', 'coloc_status', 'Category', 'gene', 'peak', 'caQTL_variant', 'variant_id.x']
+	fin_cols=['finemapped_cs_coloc', 'coloc_status', 'cs_type_any_var', 'gene', 'peak', 'caQTL_variant', 'variant_id.x']
 	fin=pd.read_csv(fin_pre+chr_n+'.tsv', delimiter='\t', usecols=fin_cols)
 
 	#import caQTL summary statistics
@@ -32,7 +32,7 @@ def get_instruments(chr_n, c_stat, cat, fin, cq_filt, geno):
 	"""select instruments and instument genotypes"""
 
 	#filter for colocalised variant where SNP is in peak
-	fin_sel=fin.loc[(fin['coloc_status'] == c_stat) & (fin['Category'] == cat) & (fin['caQTL_variant'] == fin['variant_id.x'])]
+	fin_sel=fin.loc[(fin['coloc_status'] == c_stat) & (fin['cs_type_any_var'] == cat) & (fin['caQTL_variant'] == fin['variant_id.x'])]
 
 	#add summary stat to coloc SNPs
 	fin_cq=pd.merge(fin_sel, cq_filt, left_on=['peak', 'caQTL_variant'], right_on=['phenotype_id', 'variant_id'], how='inner').drop(['phenotype_id', 'variant_id'], axis=1)
