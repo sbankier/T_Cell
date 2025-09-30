@@ -32,7 +32,7 @@ def get_instruments(chr_n, c_stat, cat, fin, cq_filt, geno):
 	"""select instruments and instument genotypes"""
 
 	#filter for colocalised variant where SNP is in peak
-	fin_sel=fin.loc[(fin['coloc_status'] == c_stat) & (fin['cs_type_any_var'] == cat) & (fin['caQTL_variant'] == fin['variant_id.x'])]
+	fin_sel=fin.loc[(fin['coloc_status'] == c_stat) & (fin['cs_type_any_var'].isin(cat)) & (fin['caQTL_variant'] == fin['variant_id.x'])]
 
 	#add summary stat to coloc SNPs
 	fin_cq=pd.merge(fin_sel, cq_filt, left_on=['peak', 'caQTL_variant'], right_on=['phenotype_id', 'variant_id'], how='inner').drop(['phenotype_id', 'variant_id'], axis=1)
